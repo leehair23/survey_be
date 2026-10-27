@@ -1,0 +1,46 @@
+package com.survey.survey_be.presentation.rest.controllers;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.survey.survey_be.presentation.rest.dto.request.RegisterRequest;
+import com.survey.survey_be.presentation.rest.dto.response.AuthenticationResponse;
+import com.survey.survey_be.presentation.rest.dto.response.BaseResponse;
+import com.survey.survey_be.presentation.rest.dto.response.RegisterResponse;
+import com.survey.survey_be.services.AuthService;
+
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.Valid;
+
+@RestController 
+@RequestMapping ("/api/v1/auth")
+@RequiredArgsConstructor 
+@Slf4j 
+public class AuthController {
+    private final AuthService authService;
+    
+    @PostMapping("/register")
+    public ResponseEntity<BaseResponse<AuthenticationResponse>> register
+    (
+       @Valid @RequestBody RegisterRequest request,
+       HttpServletRequest httpRequest
+    ) {
+        log.info("Register request for email: {}", request.getEmail());  
+        AuthenticationResponse response = authService.register(request);
+
+        BaseResponse<AuthenticationResponse> body = BaseResponse.success(
+                HttpStatus.CREATED.value(),
+                "Register successfully",
+                response,
+                httpRequest.getRequestURI()
+        );
+        return ResponseEntity.status(HttpStatus.CREATED).body(body);
+    }
+}
