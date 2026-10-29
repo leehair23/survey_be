@@ -5,7 +5,6 @@ import org.springframework.web.bind.annotation.RestController;
 import com.survey.survey_be.presentation.rest.dto.request.RegisterRequest;
 import com.survey.survey_be.presentation.rest.dto.response.AuthenticationResponse;
 import com.survey.survey_be.presentation.rest.dto.response.BaseResponse;
-import com.survey.survey_be.presentation.rest.dto.response.RegisterResponse;
 import com.survey.survey_be.services.AuthService;
 
 import lombok.RequiredArgsConstructor;
