@@ -3,7 +3,6 @@ package com.survey.survey_be.services;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.Map;
-
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
@@ -15,9 +14,6 @@ import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.JwtEncoder;
 import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
 import org.springframework.stereotype.Service;
-
-import com.survey.survey_be.entities.RsaKeyPair;
-
 import lombok.RequiredArgsConstructor;
 
 @Service 
@@ -107,22 +103,19 @@ public class JwtService {
     /**
      * Validate RSA key pair before creation
      */
-    private void validateKeyPair(RsaKeyPair keyPair) {
-        keyPair.validate();
-
-        // Additional business rules
-        if (!keyPair.getAlgorithm().equals("RSA")) {
-            throw new IllegalArgumentException("Only RSA algorithm is supported");
-        }
-
-        if (keyPair.getKeySize() < 2048) {
-            throw new IllegalArgumentException("Key size must be at least 2048 bits for security");
-        }
-
-        if (keyPair.getKeySize() > 4096) {
-            throw new IllegalArgumentException("Key size cannot exceed 4096 bits");
-        }
-    }
+    // private void validateKeyPair(RsaKeyPair keyPair) {
+    //     keyPair.validate();
+    //     // Additional business rules
+    //     if (!keyPair.getAlgorithm().equals("RSA")) {
+    //         throw new IllegalArgumentException("Only RSA algorithm is supported");
+    //     }
+    //     if (keyPair.getKeySize() < 2048) {
+    //         throw new IllegalArgumentException("Key size must be at least 2048 bits for security");
+    //     }
+    //     if (keyPair.getKeySize() > 4096) {
+    //         throw new IllegalArgumentException("Key size cannot exceed 4096 bits");
+    //     }
+    // }
 
     /**
      * Check if key can be used for JWT signing

@@ -2,7 +2,6 @@ package com.survey.survey_be.services;
 
 import java.util.HashMap;
 import java.util.Map;
-import java.util.Optional;
 
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -12,7 +11,6 @@ import com.survey.survey_be.entities.Role;
 import com.survey.survey_be.entities.User;
 import com.survey.survey_be.presentation.rest.dto.request.RegisterRequest;
 import com.survey.survey_be.presentation.rest.dto.response.AuthenticationResponse;
-import com.survey.survey_be.presentation.rest.dto.response.RegisterResponse;
 import com.survey.survey_be.repositories.UserRepository;
 
 import lombok.RequiredArgsConstructor;
