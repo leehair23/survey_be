@@ -3,6 +3,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.survey.survey_be.presentation.rest.dto.request.RegisterRequest;
+import com.survey.survey_be.presentation.rest.dto.request.SignInRequest;
 import com.survey.survey_be.presentation.rest.dto.response.AuthenticationResponse;
 import com.survey.survey_be.presentation.rest.dto.response.BaseResponse;
 import com.survey.survey_be.services.AuthService;
@@ -15,7 +16,9 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 
+import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 
 @RestController 
@@ -41,5 +44,37 @@ public class AuthController {
                 httpRequest.getRequestURI()
         );
         return ResponseEntity.status(HttpStatus.CREATED).body(body);
+    }
+
+    @PostMapping("/sign-in")
+    public ResponseEntity<BaseResponse<AuthenticationResponse>> signIn
+    (
+       @Valid @RequestBody SignInRequest request,
+       HttpServletRequest httpRequest,
+       HttpServletResponse response
+    ) {
+        log.info("Sign in request for username: {}", request.getUsername());  
+        AuthenticationResponse tokenPairs = authService.signin(request);
+
+        // Extract access token from the pairs
+        String token = tokenPairs.getAccessToken();
+
+        // Setup cookie
+        Cookie cookie = new Cookie("accessToken", token);
+        cookie.setHttpOnly(true);
+        cookie.setSecure(false);
+        cookie.setPath("/");
+        cookie.setMaxAge(3600);
+
+        // Attach the cookie to the response 
+        response.addCookie(cookie);
+
+        BaseResponse<AuthenticationResponse> body = BaseResponse.success(
+                HttpStatus.OK.value(),
+                "Login successfully",
+                tokenPairs,
+                httpRequest.getRequestURI()
+        );
+        return ResponseEntity.status(HttpStatus.OK).body(body);
     }
 }

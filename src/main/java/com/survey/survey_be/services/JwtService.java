@@ -20,7 +20,7 @@ import lombok.RequiredArgsConstructor;
 @Service 
 @RequiredArgsConstructor 
 public class JwtService {
-    private static final int DEFAULT_TOKEN_EXPIRATION_MINUTES = 60;
+    // private static final int DEFAULT_TOKEN_EXPIRATION_MINUTES = 60;
     // private static final int DEFAULT_KEY_SIZE = 2048;
     // private final RsaKeyPairGenerator keyPairGenerator;
     // private final RsaKeyPairRepository rsaKeyPairRepository;
@@ -56,7 +56,7 @@ public class JwtService {
 
     private String buildToken(Map<String, Object> extraClaims, UserDetails userDetails, long expirationMillis) {
      // Setup expiresAt time for token
-        Instant expiresAt = Instant.now().plus(DEFAULT_TOKEN_EXPIRATION_MINUTES, ChronoUnit.MINUTES);
+        Instant expiresAt = Instant.now().plusMillis(expirationMillis); 
         
         /**
          * The production ready way to generate RsaKeyPair and token

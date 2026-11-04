@@ -7,6 +7,11 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+/**
+ * 
+ * This is the basic response Register and SignIn can use it directly 
+ * 
+ */
 @Data 
 @Builder 
 @AllArgsConstructor 

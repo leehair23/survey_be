@@ -5,6 +5,7 @@ import java.util.Map;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
@@ -101,4 +102,54 @@ public class GlobalExceptionHandler {
 
         return ResponseEntity.status(HttpStatus.CONFLICT).body(body);
     }
+
+    @ExceptionHandler(ResourceNotFound.class)
+    public ResponseEntity<BaseResponse<Void>> handleEmailDoesNotExistsException(
+        ResourceNotFound exc, 
+        HttpServletRequest request
+    ) {
+        log.warn("{} not found: {}", exc.getResourceName(), exc.getMessage());
+        BaseResponse<Void> body = BaseResponse.error(
+                HttpStatus.NOT_FOUND.value(), 
+                HttpStatus.NOT_FOUND.getReasonPhrase(),
+                "RESOUCE_NOT_FOUND", 
+                exc.getMessage(),
+                request.getRequestURI()
+        );
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(body);
+    }
+
+    @ExceptionHandler(AccountIsLockedException.class)
+    public ResponseEntity<BaseResponse<Void>> handleAccountIsLockedException(
+        AccountIsLockedException exc, 
+        HttpServletRequest request
+    ) {
+        log.warn("{}", exc.getMessage());
+        BaseResponse<Void> body = BaseResponse.error(
+                HttpStatus.BAD_REQUEST.value(), 
+                HttpStatus.BAD_REQUEST.getReasonPhrase(),
+                "ACCOUNT_LOCKED", 
+                exc.getMessage(),
+                request.getRequestURI()
+        );
+
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(body);
+    }
+
+    @ExceptionHandler(BadCredentialsException.class)
+    public ResponseEntity<BaseResponse<Void>> handleBadCredentialsException(
+        BadCredentialsException exc, 
+        HttpServletRequest request
+    ) {
+        log.warn("Authentication failed: {}", exc.getMessage());  
+        BaseResponse<Void> body = BaseResponse.error(
+                HttpStatus.UNAUTHORIZED.value(),
+                HttpStatus.UNAUTHORIZED.getReasonPhrase(),
+                "AUTH_BAD_CREDENTIALS", 
+                "Invalid username or password",
+                request.getRequestURI()
+        );
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(body);
+    }
+
 }
