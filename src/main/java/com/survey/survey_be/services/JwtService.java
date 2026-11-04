@@ -13,6 +13,7 @@ import org.springframework.security.oauth2.jwt.JwtClaimsSet;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.JwtEncoder;
 import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
+import org.springframework.security.oauth2.jwt.JwtException;
 import org.springframework.stereotype.Service;
 import lombok.RequiredArgsConstructor;
 
@@ -95,6 +96,17 @@ public class JwtService {
         Jwt encodedToken = jwtEncoder.encode(params);
         return encodedToken.getTokenValue();
     }
+
+    public boolean isTokenValid(String token, UserDetails userDetails) {
+        try {
+            Jwt jwt = decodeToken(token);
+            String username = jwt.getSubject();
+            return username != null && username.equals(userDetails.getUsername());
+        } catch (JwtException ex) {
+            return false;
+        }
+    }
+
 
     private Jwt decodeToken(String token) {
         return jwtDecoder.decode(token);
