@@ -13,13 +13,14 @@ import org.springframework.security.oauth2.jwt.JwtClaimsSet;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.JwtEncoder;
 import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
+import org.springframework.security.oauth2.jwt.JwtException;
 import org.springframework.stereotype.Service;
 import lombok.RequiredArgsConstructor;
 
 @Service 
 @RequiredArgsConstructor 
 public class JwtService {
-    private static final int DEFAULT_TOKEN_EXPIRATION_MINUTES = 60;
+    // private static final int DEFAULT_TOKEN_EXPIRATION_MINUTES = 60;
     // private static final int DEFAULT_KEY_SIZE = 2048;
     // private final RsaKeyPairGenerator keyPairGenerator;
     // private final RsaKeyPairRepository rsaKeyPairRepository;
@@ -55,7 +56,7 @@ public class JwtService {
 
     private String buildToken(Map<String, Object> extraClaims, UserDetails userDetails, long expirationMillis) {
      // Setup expiresAt time for token
-        Instant expiresAt = Instant.now().plus(DEFAULT_TOKEN_EXPIRATION_MINUTES, ChronoUnit.MINUTES);
+        Instant expiresAt = Instant.now().plusMillis(expirationMillis); 
         
         /**
          * The production ready way to generate RsaKeyPair and token
@@ -95,6 +96,17 @@ public class JwtService {
         Jwt encodedToken = jwtEncoder.encode(params);
         return encodedToken.getTokenValue();
     }
+
+    public boolean isTokenValid(String token, UserDetails userDetails) {
+        try {
+            Jwt jwt = decodeToken(token);
+            String username = jwt.getSubject();
+            return username != null && username.equals(userDetails.getUsername());
+        } catch (JwtException ex) {
+            return false;
+        }
+    }
+
 
     private Jwt decodeToken(String token) {
         return jwtDecoder.decode(token);

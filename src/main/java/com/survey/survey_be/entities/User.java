@@ -3,18 +3,22 @@ package com.survey.survey_be.entities;
 import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.List;
+import java.util.UUID;
 
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.Email;
 import lombok.AllArgsConstructor;
@@ -31,7 +35,7 @@ import lombok.NoArgsConstructor;
 public class User implements UserDetails{
     @Id 
     @GeneratedValue(strategy = GenerationType.UUID)
-    private String id;
+    private UUID id;
 
     @Column(unique = true, nullable = false)
     private String username;
@@ -47,16 +51,22 @@ public class User implements UserDetails{
     @Column(nullable = false, columnDefinition = "boolean default true")
     private Boolean enabled = true;
 
-    @Enumerated(EnumType.STRING)
+    @ManyToOne(fetch = FetchType.EAGER) // EAGER is important for UserDetails
+    @JoinColumn(name = "role_id", referencedColumnName = "id", nullable = false)
     private Role role;
 
     private int failedLoginAttempts = 0;
     private LocalDateTime lockTime;
 
+
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
-        return List.of(new SimpleGrantedAuthority(role.name()));
+        // We extract the name from the Role entity (e.g., "ADMIN")
+        // Spring Security requires the prefix "ROLE_" if you use hasRole(), 
+        // but since your original code didn't, we keep it simple here.
+        return List.of(new SimpleGrantedAuthority(role.getName()));
     }
+
     @Override
     public boolean isAccountNonExpired() { return true; }
 
