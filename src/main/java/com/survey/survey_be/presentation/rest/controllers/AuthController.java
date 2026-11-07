@@ -77,4 +77,25 @@ public class AuthController {
         );
         return ResponseEntity.status(HttpStatus.OK).body(body);
     }
+
+    @PostMapping("/signout")
+    public ResponseEntity<BaseResponse<?>> logout(       
+        HttpServletRequest httpRequest,
+        HttpServletResponse response
+    ){
+        Cookie cookie = new Cookie("accessToken", null);
+        cookie.setHttpOnly(true);
+        cookie.setPath("/");
+        cookie.setMaxAge(0);
+        response.addCookie(cookie);
+               
+        BaseResponse<AuthenticationResponse> body = BaseResponse.success(
+                HttpStatus.OK.value(),
+                "Logout successfully",
+                null,
+                httpRequest.getRequestURI()
+        );
+
+        return ResponseEntity.status(HttpStatus.OK).body(body);
+    }
 }
