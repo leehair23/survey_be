@@ -23,7 +23,6 @@ import com.survey.survey_be.repositories.RoleRepository;
 import com.survey.survey_be.repositories.UserRepository;
 
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 
 @Service 
 @RequiredArgsConstructor 

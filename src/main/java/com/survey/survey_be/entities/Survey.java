@@ -5,7 +5,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
-import org.aspectj.weaver.patterns.TypePatternQuestions.Question;
 // Research about these 2 below 
 // import org.hibernate.annotations.DialectOverride.SQLDelete;
 // import org.hibernate.annotations.DialectOverride.SQLRestriction;
