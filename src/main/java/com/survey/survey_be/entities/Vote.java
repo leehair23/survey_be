@@ -26,7 +26,7 @@ import lombok.ToString;
 @AllArgsConstructor 
 @Builder 
 @Entity 
-@Table (name = "vote", 
+@Table (name = "Votes", 
        uniqueConstraints = @UniqueConstraint (columnNames = {"voter_id", "question_id"}))
 public class Vote {
 

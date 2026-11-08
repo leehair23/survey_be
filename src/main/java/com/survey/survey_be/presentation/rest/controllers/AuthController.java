@@ -11,7 +11,9 @@ import com.survey.survey_be.services.AuthService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -98,4 +100,26 @@ public class AuthController {
 
         return ResponseEntity.status(HttpStatus.OK).body(body);
     }
+
+    // @PostMapping("/refresh-token")
+    // public ResponseEntity<AuthenticationResponse> refreshToken(HttpServletRequest request, HttpServletResponse response){
+    //     AuthenticationResponse authenticationResponse = authService.refreshToken(request);
+    //     if (authenticationResponse == null) return ResponseEntity.status(403).build();
+    //     setTokenCookie(response, authenticationResponse.getAccessToken());
+    //     return ResponseEntity.ok(authenticationResponse);
+    // }
+
+    
+    private void setTokenCookie(HttpServletResponse response, String token){
+        ResponseCookie cookie = ResponseCookie.from("accessToken", token)
+                .httpOnly(true)
+                .secure(false)
+                .path("/")
+                .maxAge(24 * 60 * 60)
+                .sameSite("Lax")
+                .build();
+
+        response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
+    }
+
 }

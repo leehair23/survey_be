@@ -1,10 +1,10 @@
 package com.survey.survey_be.entities;
 
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 
-import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -33,8 +33,8 @@ import lombok.ToString;
 public class Option {
 
     @Id 
-    @GeneratedValue (strategy = GenerationType.IDENTITY)
-    private Long id;
+    @GeneratedValue (strategy = GenerationType.UUID)
+    private UUID id;
 
     @ManyToOne (fetch = FetchType.LAZY)
     @JoinColumn (name = "question_id", nullable = false)
