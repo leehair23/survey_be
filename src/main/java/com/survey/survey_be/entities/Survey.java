@@ -5,11 +5,12 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
-// Research about these 2 below 
-// import org.hibernate.annotations.DialectOverride.SQLDelete;
-// import org.hibernate.annotations.DialectOverride.SQLRestriction;
+import org.hibernate.annotations.Fetch;
+import org.hibernate.annotations.FetchMode;
 import org.hibernate.annotations.SQLDelete;
 import org.hibernate.annotations.SQLRestriction;
+
+import com.fasterxml.jackson.annotation.JsonIgnore;
 
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
@@ -26,10 +27,13 @@ import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
-import lombok.Data;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
+import lombok.ToString;
 
-@Data 
+@Getter 
+@Setter 
 @Builder 
 @NoArgsConstructor 
 @AllArgsConstructor 
@@ -38,14 +42,16 @@ import lombok.NoArgsConstructor;
 // This automatically filters out deleted surveys in SELECT queries
 @SQLRestriction("deleted_at IS NULL") 
 // This intercepts the standard delete() call and does a soft delete instead
-@SQLDelete(sql = "UPDATE survey SET deleted_at = CURRENT_TIMESTAMP WHERE id = ?")
+@SQLDelete(sql = "UPDATE surveys SET deleted_at = CURRENT_TIMESTAMP WHERE id = ?")
 public class Survey {
+    
     @Id 
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
-    @ManyToOne (fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "owner_id", nullable = false)
+    @JsonIgnore 
     private User owner;
 
     @Column(nullable = false)
@@ -57,12 +63,16 @@ public class Survey {
     private String status; // e.g., "DRAFT", "PUBLISHED"
     private LocalDateTime publishedAt;
     private LocalDateTime deletedAt;
+    
     @Column(updatable = false)
     private LocalDateTime createdAt;
+    
     private LocalDateTime updatedAt;
 
     @Builder.Default
     @OneToMany(mappedBy = "survey", cascade = CascadeType.ALL, orphanRemoval = true)
+    @Fetch(FetchMode.SUBSELECT)
+    @ToString.Exclude // Prevents infinite recursion in logs
     private List<Question> questions = new ArrayList<>();
 
     @PrePersist
@@ -76,4 +86,16 @@ public class Survey {
         updatedAt = LocalDateTime.now();
     }
 
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof Survey)) return false;
+        Survey survey = (Survey) o;
+        return id != null && id.equals(survey.getId());
+    }
+
+    @Override
+    public int hashCode() {
+        return getClass().hashCode();
+    }
 }

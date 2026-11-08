@@ -17,6 +17,7 @@ import com.survey.survey_be.services.JwtService;
 import jakarta.annotation.Nonnull;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
+import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
@@ -56,21 +57,19 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         @Nonnull HttpServletResponse res,
         @Nonnull FilterChain filterChain
     ) throws ServletException, IOException {
-        String authHeader = req.getHeader("Authorization");
-
         // Skip Jwt checking if the request URL contains '/auth'
         if (req.getServletPath().contains("/auth")) {
             filterChain.doFilter(req, res);
             return;
         }
         
-        // Continue the request to the next filter chain when auth header is empty 
-        if (authHeader == null || !authHeader.startsWith("Bearer ")) {
+        String jwtToken  = resolveToken(req);
+        // Extract accessToken from cookie
+        if (jwtToken  == null) {
             filterChain.doFilter(req, res);
             return;
         }
 
-        String jwtToken = authHeader.substring(7);
         String username = jwtService.extractUsername(jwtToken);
 
         // This part SecurityContextHolder.getContext().getAuthentication() == null is a guard 
@@ -92,4 +91,22 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         }
         filterChain.doFilter(req, res);
     }
+
+    private String resolveToken(HttpServletRequest request) {
+        String authHeader = request.getHeader("Authorization");
+        if (authHeader != null && authHeader.startsWith("Bearer ")) {
+            return authHeader.substring(7);
+        }
+
+        Cookie[] cookies = request.getCookies();
+        if (cookies != null) {
+            for (Cookie cookie : cookies) {
+                if ("accessToken".equals(cookie.getName()) && cookie.getValue() != null && !cookie.getValue().isBlank()) {
+                    return cookie.getValue();
+                }
+            }
+        }
+        return null;
+    }
+
 }

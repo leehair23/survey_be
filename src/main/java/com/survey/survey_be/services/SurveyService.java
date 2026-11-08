@@ -1,6 +1,8 @@
 package com.survey.survey_be.services;
 import java.time.LocalDateTime;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -60,7 +62,6 @@ public class SurveyService {
         }
 
         // Clear existing questions and replace with new ones
-        survey.getQuestions().clear();
         mapQuestionsToSurvey(req.getQuestions(), survey);
 
         return surveyRepository.save(survey);
@@ -73,6 +74,29 @@ public class SurveyService {
         surveyRepository.delete(survey); 
     }
 
+    @Transactional
+    public Survey updateSurveyStatus(UUID id, String newStatus) {
+        Survey survey = surveyRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFound("Survey", "Survey not found with ID: " + id));
+        // Update the status
+        survey.setStatus(newStatus);
+        // Handle the published date logic you already wrote
+        handlePublishDate(survey, newStatus);        
+        return surveyRepository.save(survey);
+    }
+    
+    @Transactional(readOnly = true)
+    public List<Survey> getAllSurveysForAdmin(String status) {
+        if (status != null && !status.isBlank()) {
+                return surveyRepository.findByStatusOrderByCreatedAtDesc(status.toUpperCase());
+            }
+        return surveyRepository.findAllByOrderByCreatedAtDesc();
+    }
+    
+    @Transactional(readOnly = true)
+    public List<Survey> getAvailableSurveys() {
+        return surveyRepository.findByStatus("PUBLISHED");
+    }
 
     // Helper method to handle the publication logic
     private void handlePublishDate(Survey survey, String status) {
@@ -82,37 +106,37 @@ public class SurveyService {
         }
     }
 
-    @Transactional(readOnly = true)
-    public List<Survey> getAvailableSurveys() {
-        return surveyRepository.findByStatus("PUBLISHED");
-    }
-
     // Helper method to map nested DTOs to Entities
     private void mapQuestionsToSurvey(List<QuestionRequest> questionRequests, Survey survey) {
         if (questionRequests == null) return;
 
-        List<Question> questions = questionRequests.stream().map(qReq -> {
-            Question question = Question.builder()
-                    .text(qReq.getText())
-                    .type(qReq.getType())
-                    .orderIndex(qReq.getOrderIndex())
-                    .survey(survey)
-                    .build();
+        // Clear the existing list. 
+        // Because of orphanRemoval = true, Hibernate will automatically delete 
+        // the old questions (and their options) from the database.
+        survey.getQuestions().clear();
 
-            if (qReq.getOptions() != null) {
-                List<Option> options = qReq.getOptions().stream().map(oReq -> 
-                    Option.builder()
-                        .text(oReq.getText())
-                        .orderIndex(oReq.getOrderIndex())
-                        .question(question)
-                        .build()
-                ).collect(Collectors.toList());
-                question.setOptions(options);
-            }
-            return question;
-        }).collect(Collectors.toList());
+        // Build the new questions and add them to the same list 
+        List<Question> newQuestions = questionRequests.stream().map(qReq -> {
+                Question question = Question.builder()
+                        .text(qReq.getText())
+                        .type(qReq.getType())
+                        .orderIndex(qReq.getOrderIndex())
+                        .survey(survey)
+                        .build();
+                if (qReq.getOptions() != null) {
+                    Set<Option> options = qReq.getOptions().stream().map(oReq -> 
+                        Option.builder()
+                            .text(oReq.getText())
+                            .orderIndex(oReq.getOrderIndex())
+                            .question(question)
+                            .build()
+                    ).collect(Collectors.toCollection(LinkedHashSet::new));
+                    question.setOptions(options);
+                }
+                return question;
+            }).collect(Collectors.toList());
 
-        survey.setQuestions(questions);
+        survey.getQuestions().addAll(newQuestions);
     }
 
 }

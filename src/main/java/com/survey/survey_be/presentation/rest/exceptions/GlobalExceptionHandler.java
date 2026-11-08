@@ -152,4 +152,35 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(body);
     }
 
+    @ExceptionHandler(org.springframework.security.access.AccessDeniedException.class)
+    public ResponseEntity<BaseResponse<Void>> handleAccessDeniedException(
+        org.springframework.security.access.AccessDeniedException exc, 
+        HttpServletRequest request
+    ) {
+        BaseResponse<Void> body = BaseResponse.error(
+                HttpStatus.FORBIDDEN.value(),
+                HttpStatus.FORBIDDEN.getReasonPhrase(),
+                "ACCESS_DENIED",
+                "You do not have permission to perform this action.",
+                request.getRequestURI()
+        );
+        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(body);
+    }
+
+    // @ExceptionHandler(Exception.class)
+    // public ResponseEntity<BaseResponse<Void>> handleGenericException(
+    //         Exception exc, 
+    //         HttpServletRequest request
+    // ) {    
+    //     log.error("Unexpected error occurred at {}", request.getRequestURI(), exc);
+    //     // Return a safe, generic message to the client
+    //     BaseResponse<Void> body = BaseResponse.error(
+    //             HttpStatus.INTERNAL_SERVER_ERROR.value(),
+    //             HttpStatus.INTERNAL_SERVER_ERROR.getReasonPhrase(),
+    //             "INTERNAL_SERVER_ERROR",
+    //             "An unexpected error occurred. Please try again later.",
+    //             request.getRequestURI()
+    //     );
+    //     return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(body);
+    // }
 }

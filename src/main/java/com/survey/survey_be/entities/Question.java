@@ -2,8 +2,13 @@ package com.survey.survey_be.entities;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
+
+import org.hibernate.annotations.Fetch;
+import org.hibernate.annotations.FetchMode;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 
@@ -57,7 +62,8 @@ public class Question {
     @Builder.Default
     @OneToMany(mappedBy = "question", cascade = CascadeType.ALL, orphanRemoval = true)
     @ToString.Exclude // Safe guard if you ever add toString()
-    private List<?> options = new ArrayList<>();
+    // @Fetch(FetchMode.SUBSELECT)
+    private Set<Option> options = new LinkedHashSet<>();
 
     @PrePersist
     protected void onCreate() {
