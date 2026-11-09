@@ -167,6 +167,9 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.FORBIDDEN).body(body);
     }
 
+    /**
+     * Uncomment this for any generic exception handling
+     */
     // @ExceptionHandler(Exception.class)
     // public ResponseEntity<BaseResponse<Void>> handleGenericException(
     //         Exception exc, 

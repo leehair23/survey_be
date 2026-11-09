@@ -1,12 +1,18 @@
 package com.survey.survey_be.repositories;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import com.survey.survey_be.entities.Survey;
+
+import jakarta.transaction.Transactional;
 
 public interface SurveyRepository extends JpaRepository<Survey, UUID>{
     List<Survey> findByStatus(String status);
@@ -18,8 +24,15 @@ public interface SurveyRepository extends JpaRepository<Survey, UUID>{
     // This is the famous "N+1 problem".
     // Using     @EntityGraph(attributePaths = {"questions", "questions.options"}), Hibernate runs 
     // one single massive LEFT JOIN query that grabs everything
-  @EntityGraph(attributePaths = {"questions", "questions.options"})
+    @EntityGraph(attributePaths = {"questions", "questions.options"})
     List<Survey> findByStatusOrderByCreatedAtDesc(String status);
-   @EntityGraph(attributePaths = {"questions", "questions.options"})
+    @EntityGraph(attributePaths = {"questions", "questions.options"})
     List<Survey> findAllByOrderByCreatedAtDesc();
+
+    @Modifying 
+    @Transactional 
+    // set nativeQuery to true to bypass Hibernate, directly send raw SQL to the database
+    @Query(value = "DELETE FROM surveys WHERE deleted_at IS NOT NULL AND deleted_at < :cutoffDate", nativeQuery = true)
+    void hardDeleteOldSoftDeletedSurveys(@Param("cutoffDate") LocalDateTime cutoffDate);
+
 }

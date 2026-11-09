@@ -14,8 +14,10 @@ import com.survey.survey_be.entities.Question;
 import com.survey.survey_be.entities.Survey;
 import com.survey.survey_be.entities.User;
 import com.survey.survey_be.entities.Option;
+import com.survey.survey_be.presentation.rest.dto.mapper.SurveyMapper;
 import com.survey.survey_be.presentation.rest.dto.request.QuestionRequest;
 import com.survey.survey_be.presentation.rest.dto.request.SurveyRequest;
+import com.survey.survey_be.presentation.rest.dto.response.SurveyCreatedResponse;
 import com.survey.survey_be.presentation.rest.exceptions.ResourceNotFound;
 import com.survey.survey_be.repositories.SurveyRepository;
 import com.survey.survey_be.repositories.UserRepository;
@@ -29,9 +31,10 @@ import lombok.extern.slf4j.Slf4j;
 public class SurveyService {
     private final SurveyRepository surveyRepository;
     private final UserRepository userRepository;
+    private final SurveyMapper surveyMapper; 
 
     @Transactional 
-    public Survey creatSurvey(SurveyRequest req) {
+    public SurveyCreatedResponse creatSurvey(SurveyRequest req) {
         String username = SecurityContextHolder.getContext().getAuthentication().getName();
         User owner = userRepository.findByUsername(username)
             .orElseThrow(() -> new ResourceNotFound("User", "User not found"));
@@ -44,11 +47,12 @@ public class SurveyService {
             .build();
         handlePublishDate(survey, initialStatus);
         mapQuestionsToSurvey(req.getQuestions(), survey);
-        return surveyRepository.save(survey);
+        Survey savedInstance = surveyRepository.save(survey);
+        return surveyMapper.toResponse(savedInstance);
     }
 
     @Transactional
-    public Survey updateSurvey(UUID id, SurveyRequest req) {
+    public SurveyCreatedResponse updateSurvey(UUID id, SurveyRequest req) {
         Survey survey = surveyRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFound("Survey", "Survey not found with ID: " + id));
 
@@ -63,8 +67,8 @@ public class SurveyService {
 
         // Clear existing questions and replace with new ones
         mapQuestionsToSurvey(req.getQuestions(), survey);
-
-        return surveyRepository.save(survey);
+        Survey savedInstance = surveyRepository.save(survey);
+        return surveyMapper.toResponse(savedInstance);
     }
 
     @Transactional
@@ -75,27 +79,41 @@ public class SurveyService {
     }
 
     @Transactional
-    public Survey updateSurveyStatus(UUID id, String newStatus) {
+    public void updateSurveyStatus(UUID id, String newStatus) {
+         if (!"DRAFT".equalsIgnoreCase(newStatus) && !"PUBLISHED".equalsIgnoreCase(newStatus)) {
+            throw new IllegalArgumentException("Invalid status: " + newStatus + ". Allowed values are DRAFT and PUBLISHED.");
+        }
+        
         Survey survey = surveyRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFound("Survey", "Survey not found with ID: " + id));
-        // Update the status
         survey.setStatus(newStatus);
-        // Handle the published date logic you already wrote
         handlePublishDate(survey, newStatus);        
-        return surveyRepository.save(survey);
+        // Survey savedInstance = 
+        surveyRepository.save(survey);
+        // return surveyMapper.toResponse(savedInstance);
+        return;
     }
     
     @Transactional(readOnly = true)
-    public List<Survey> getAllSurveysForAdmin(String status) {
+    public List<SurveyCreatedResponse> getAllSurveysForAdmin(String status) {
+        List<Survey> surveys;
         if (status != null && !status.isBlank()) {
-                return surveyRepository.findByStatusOrderByCreatedAtDesc(status.toUpperCase());
-            }
-        return surveyRepository.findAllByOrderByCreatedAtDesc();
+            surveys = surveyRepository.findByStatusOrderByCreatedAtDesc(status.toUpperCase());
+        } else {
+            surveys = surveyRepository.findAllByOrderByCreatedAtDesc();
+        }
+        
+        return surveys.stream()
+                .map(surveyMapper::toResponse)
+                .collect(Collectors.toList());    
     }
     
     @Transactional(readOnly = true)
-    public List<Survey> getAvailableSurveys() {
-        return surveyRepository.findByStatus("PUBLISHED");
+    public List<SurveyCreatedResponse> getAvailableSurveys() { 
+        List<Survey> surveys = surveyRepository.findByStatus("PUBLISHED");
+        return surveys.stream()
+                .map(surveyMapper::toResponse)
+                .collect(Collectors.toList());
     }
 
     // Helper method to handle the publication logic
@@ -116,7 +134,7 @@ public class SurveyService {
         survey.getQuestions().clear();
 
         // Build the new questions and add them to the same list 
-        List<Question> newQuestions = questionRequests.stream().map(qReq -> {
+        Set<Question> newQuestions = questionRequests.stream().map(qReq -> {
                 Question question = Question.builder()
                         .text(qReq.getText())
                         .type(qReq.getType())
@@ -134,7 +152,7 @@ public class SurveyService {
                     question.setOptions(options);
                 }
                 return question;
-            }).collect(Collectors.toList());
+            }).collect(Collectors.toCollection(LinkedHashSet::new));
 
         survey.getQuestions().addAll(newQuestions);
     }

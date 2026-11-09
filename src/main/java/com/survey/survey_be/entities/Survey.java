@@ -2,7 +2,9 @@ package com.survey.survey_be.entities;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 import org.hibernate.annotations.Fetch;
@@ -11,6 +13,7 @@ import org.hibernate.annotations.SQLDelete;
 import org.hibernate.annotations.SQLRestriction;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
@@ -22,6 +25,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
+import jakarta.persistence.OrderBy;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
@@ -51,7 +55,7 @@ public class Survey {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "owner_id", nullable = false)
-    @JsonIgnore 
+    @JsonIgnoreProperties({"password", "failedLoginAttempts", "lockTime", "role", "authorities", "accountNonExpired", "accountNonLocked", "enabled", "email", "username"})
     private User owner;
 
     @Column(nullable = false)
@@ -73,8 +77,9 @@ public class Survey {
     @OneToMany(mappedBy = "survey", cascade = CascadeType.ALL, orphanRemoval = true)
     @Fetch(FetchMode.SUBSELECT)
     @ToString.Exclude // Prevents infinite recursion in logs
-    private List<Question> questions = new ArrayList<>();
-
+    @OrderBy("orderIndex ASC") 
+    private Set<Question> questions = new LinkedHashSet<>(); 
+    
     @PrePersist
     protected void onCreate() {
         createdAt = LocalDateTime.now();

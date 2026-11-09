@@ -7,6 +7,7 @@ import com.survey.survey_be.entities.Survey;
 import com.survey.survey_be.presentation.rest.dto.request.StatusUpdateRequest;
 import com.survey.survey_be.presentation.rest.dto.request.SurveyRequest;
 import com.survey.survey_be.presentation.rest.dto.response.BaseResponse;
+import com.survey.survey_be.presentation.rest.dto.response.SurveyCreatedResponse;
 import com.survey.survey_be.services.SurveyService;
 
 import jakarta.validation.Valid;
@@ -28,30 +29,26 @@ import org.springframework.web.bind.annotation.RequestBody;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.web.bind.annotation.RequestParam;
 
-
-
 @RestController 
 @RequestMapping ("/api/v1/surveys")
 @RequiredArgsConstructor 
 public class SurveyController {
     private final SurveyService surveyService;
 
-    /**
-     * Admin endpoints
-     */
     @PatchMapping("/{id}/status")
     @PreAuthorize("hasAuthority('ADMIN')")
-    public ResponseEntity<BaseResponse<Survey>> updateSurveyStatus(
+    // public ResponseEntity<BaseResponse<SurveyCreatedResponse>> updateSurveyStatus(
+    public ResponseEntity<BaseResponse<Void>> updateSurveyStatus(
         @PathVariable UUID id,
         @Valid @RequestBody StatusUpdateRequest req,
         HttpServletRequest httpRequest
     ) {
-        Survey updatedSurvey = surveyService.updateSurveyStatus(id, req.getStatus());
-        
-        BaseResponse<Survey> body = BaseResponse.success(
+        // SurveyCreatedResponse updatedSurvey = surveyService.updateSurveyStatus(id, req.getStatus());
+        surveyService.updateSurveyStatus(id, req.getStatus());        
+        BaseResponse<Void> body = BaseResponse.success( // Replace Void with SurveyCreatedResponse
             HttpStatus.OK.value(),
             "Survey status updated successfully",
-            updatedSurvey,
+            // updatedSurvey,
             httpRequest.getRequestURI()
         );
         return ResponseEntity.status(HttpStatus.OK).body(body);
@@ -59,12 +56,12 @@ public class SurveyController {
 
     @GetMapping("/list")
     @PreAuthorize("hasAuthority('ADMIN')")
-    public ResponseEntity<BaseResponse<List<Survey>>> getSurveys(
+    public ResponseEntity<BaseResponse<List<SurveyCreatedResponse>>> getSurveys(
         @RequestParam(required = false) String status,
         HttpServletRequest httpRequest
     ) {
-        List<Survey> listOfSurveys = surveyService.getAllSurveysForAdmin(status);
-        BaseResponse<List<Survey>> body = BaseResponse.success(
+        List<SurveyCreatedResponse> listOfSurveys = surveyService.getAllSurveysForAdmin(status);
+        BaseResponse<List<SurveyCreatedResponse>> body = BaseResponse.success(
             HttpStatus.OK.value(),
             "List of surveys retrieved successfully",
             listOfSurveys,
@@ -75,12 +72,12 @@ public class SurveyController {
 
     @PostMapping
     @PreAuthorize("hasAuthority('ADMIN')")
-    public ResponseEntity<BaseResponse<Survey>> createSurvey(
+    public ResponseEntity<BaseResponse<SurveyCreatedResponse>> createSurvey(
         @Valid @RequestBody SurveyRequest req,
         HttpServletRequest httpRequest
     ) {
-        Survey createdSurvey = surveyService.creatSurvey(req);
-        BaseResponse<Survey> body = BaseResponse.success(
+        SurveyCreatedResponse createdSurvey = surveyService.creatSurvey(req);
+        BaseResponse<SurveyCreatedResponse> body = BaseResponse.success(
             HttpStatus.CREATED.value(),
             "Survey created successfully",
             createdSurvey,
@@ -91,14 +88,14 @@ public class SurveyController {
 
     @PutMapping("/{id}")
     @PreAuthorize("hasAuthority('ADMIN')")
-    public ResponseEntity<BaseResponse<Survey>> updateSurvey(
+    public ResponseEntity<BaseResponse<SurveyCreatedResponse>> updateSurvey(
         @PathVariable UUID id,
         @Valid @RequestBody SurveyRequest req,
         HttpServletRequest httpRequest
     ) {
-        Survey updatedSurvey = surveyService.updateSurvey(id, req);
-        BaseResponse<Survey> body = BaseResponse.success(
-            HttpStatus.CREATED.value(),
+        SurveyCreatedResponse updatedSurvey = surveyService.updateSurvey(id, req);
+        BaseResponse<SurveyCreatedResponse> body = BaseResponse.success(
+            HttpStatus.OK.value(),
             "Survey updated successfully",
             updatedSurvey,
             httpRequest.getRequestURI()
@@ -114,7 +111,7 @@ public class SurveyController {
     ) {
         surveyService.deleteSurvey(id);
         BaseResponse<Void> body = BaseResponse.success(
-            HttpStatus.CREATED.value(),
+            HttpStatus.OK.value(),
             "Survey deleted successfully",
             httpRequest.getRequestURI()
         );
@@ -122,12 +119,12 @@ public class SurveyController {
     }
 
     @GetMapping 
-    public ResponseEntity<BaseResponse<List<Survey>>> getAllAvailableSurveys(
+    public ResponseEntity<BaseResponse<List<SurveyCreatedResponse>>> getAllAvailableSurveys(
             HttpServletRequest httpRequest) {
         
-        List<Survey> surveys = surveyService.getAvailableSurveys();
+        List<SurveyCreatedResponse> surveys = surveyService.getAvailableSurveys();
         
-        BaseResponse<List<Survey>> body = BaseResponse.success(
+        BaseResponse<List<SurveyCreatedResponse>> body = BaseResponse.success(
                 HttpStatus.OK.value(),
                 "Surveys retrieved successfully",
                 surveys,
@@ -135,5 +132,4 @@ public class SurveyController {
         );
         return ResponseEntity.ok(body);
     }
-
 }
