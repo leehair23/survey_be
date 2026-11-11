@@ -2,6 +2,8 @@ package com.survey.survey_be.presentation.rest.dto.request;
 
 import java.util.List;
 
+import com.survey.survey_be.entities.SurveyStatus;
+
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
@@ -14,7 +16,7 @@ public class SurveyRequest {
 
     private String description;
 
-    private String status; // "DRAFT" or "PUBLISHED"
+    private SurveyStatus status; // "DRAFT" or "PUBLISHED"
 
     @Valid // Validates nested objects
     @NotEmpty(message = "A survey must have at least one question")

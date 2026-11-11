@@ -12,6 +12,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.survey.survey_be.entities.Question;
 import com.survey.survey_be.entities.Survey;
+import com.survey.survey_be.entities.SurveyStatus;
 import com.survey.survey_be.entities.User;
 import com.survey.survey_be.entities.Option;
 import com.survey.survey_be.presentation.rest.dto.mapper.SurveyMapper;
@@ -38,7 +39,7 @@ public class SurveyService {
         String username = SecurityContextHolder.getContext().getAuthentication().getName();
         User owner = userRepository.findByUsername(username)
             .orElseThrow(() -> new ResourceNotFound("User", "User not found"));
-        String initialStatus = req.getStatus() != null ? req.getStatus() : "DRAFT";
+        SurveyStatus initialStatus = req.getStatus() != null ? req.getStatus() : SurveyStatus.DRAFT;
         Survey survey = Survey.builder()
             .title(req.getTitle())
             .description(req.getDescription())
@@ -60,9 +61,11 @@ public class SurveyService {
         survey.setDescription(req.getDescription());
         
         // Check if the status is actually changing before updating it
-        if (req.getStatus() != null && !req.getStatus().equalsIgnoreCase(survey.getStatus())) {
-            survey.setStatus(req.getStatus());
-            handlePublishDate(survey, req.getStatus());
+        SurveyStatus status = req.getStatus();
+
+        if (status != null) {
+            survey.setStatus(status);
+            handlePublishDate(survey, status);
         }
 
         // Clear existing questions and replace with new ones
@@ -79,11 +82,7 @@ public class SurveyService {
     }
 
     @Transactional
-    public void updateSurveyStatus(UUID id, String newStatus) {
-         if (!"DRAFT".equalsIgnoreCase(newStatus) && !"PUBLISHED".equalsIgnoreCase(newStatus)) {
-            throw new IllegalArgumentException("Invalid status: " + newStatus + ". Allowed values are DRAFT and PUBLISHED.");
-        }
-        
+    public void updateSurveyStatus(UUID id, SurveyStatus newStatus) {        
         Survey survey = surveyRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFound("Survey", "Survey not found with ID: " + id));
         survey.setStatus(newStatus);
@@ -117,9 +116,8 @@ public class SurveyService {
     }
 
     // Helper method to handle the publication logic
-    private void handlePublishDate(Survey survey, String status) {
-        // Only set the date if it hasn't been published before
-        if ("PUBLISHED".equalsIgnoreCase(status)) {
+    private void handlePublishDate(Survey survey, SurveyStatus status) {
+        if (status == SurveyStatus.PUBLISHED) {
             survey.setPublishedAt(LocalDateTime.now());
         }
     }
