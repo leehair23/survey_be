@@ -157,11 +157,14 @@ public class VoteService {
                     survey -> {
                         UUID id = survey.getId();
                         return VoteTotalResultResponse.builder()
-                                .totalCount(totalVotes.getOrDefault(id, 0L).intValue())
-                                .totalQuestionsWithChoiceCounnt(choiceAnswers.getOrDefault(id, 0L).intValue())
-                                .totalTextAnswerCount(textAnswers.getOrDefault(id, 0L).intValue())
-                                .totalRatingCount(ratingAnswers.getOrDefault(id, 0L).intValue())
-                                .build();
+                            // Lookup the value by id, then get the value, 
+                            // if it doesnt exist, return default value of 0L (0 here is Long)
+                            // then convert it into Integer
+                            .totalCount(totalVotes.getOrDefault(id, 0L).intValue())
+                            .totalQuestionsWithChoiceCounnt(choiceAnswers.getOrDefault(id, 0L).intValue())
+                            .totalTextAnswerCount(textAnswers.getOrDefault(id, 0L).intValue())
+                            .totalRatingCount(ratingAnswers.getOrDefault(id, 0L).intValue())
+                            .build();
                     },
                     (existing, replacement) -> existing,
                     HashMap::new
