@@ -3,7 +3,6 @@ package com.survey.survey_be.presentation.rest.controllers;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.survey.survey_be.entities.Survey;
 import com.survey.survey_be.presentation.rest.dto.request.StatusUpdateRequest;
 import com.survey.survey_be.presentation.rest.dto.request.SurveyRequest;
 import com.survey.survey_be.presentation.rest.dto.response.BaseResponse;

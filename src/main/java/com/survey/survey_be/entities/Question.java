@@ -1,20 +1,17 @@
 package com.survey.survey_be.entities;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.LinkedHashSet;
-import java.util.List;
 import java.util.Set;
 import java.util.UUID;
-
-import org.hibernate.annotations.Fetch;
-import org.hibernate.annotations.FetchMode;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
@@ -52,8 +49,9 @@ public class Question {
 
     @Column(nullable = false, columnDefinition = "TEXT")
     private String text;
-
-    private String type; 
+    
+    @Enumerated(EnumType.STRING)
+    private QuestionType type; 
     private Integer orderIndex;
     
     private LocalDateTime createdAt;

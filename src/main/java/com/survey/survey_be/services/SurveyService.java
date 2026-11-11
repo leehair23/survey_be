@@ -97,7 +97,8 @@ public class SurveyService {
     public List<SurveyCreatedResponse> getAllSurveysForAdmin(String status) {
         List<Survey> surveys;
         if (status != null && !status.isBlank()) {
-            surveys = surveyRepository.findByStatusOrderByCreatedAtDesc(status.toUpperCase());
+            SurveyStatus enumStatus = SurveyStatus.valueOf(status.toUpperCase());
+            surveys = surveyRepository.findByStatusOrderByCreatedAtDesc(enumStatus);
         } else {
             surveys = surveyRepository.findAllByOrderByCreatedAtDesc();
         }
@@ -109,11 +110,12 @@ public class SurveyService {
     
     @Transactional(readOnly = true)
     public List<SurveyCreatedResponse> getAvailableSurveys() { 
-        List<Survey> surveys = surveyRepository.findByStatus("PUBLISHED");
+        List<Survey> surveys = surveyRepository.findByStatusOrderByCreatedAtDesc(SurveyStatus.PUBLISHED);
         return surveys.stream()
                 .map(surveyMapper::toResponse)
                 .collect(Collectors.toList());
     }
+
 
     // Helper method to handle the publication logic
     private void handlePublishDate(Survey survey, SurveyStatus status) {

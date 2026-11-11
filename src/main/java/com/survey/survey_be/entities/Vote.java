@@ -1,6 +1,8 @@
 package com.survey.survey_be.entities;
 
 import java.time.LocalDateTime;
+import java.util.LinkedHashSet;
+import java.util.Set;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -8,6 +10,8 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinTable;
+import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
@@ -44,10 +48,18 @@ public class Vote {
     @ToString.Exclude
     private Survey survey;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "option_id", nullable = false)
+    @ManyToMany(fetch = FetchType.LAZY)
+    @JoinTable(
+        name = "vote_options",
+        joinColumns = @JoinColumn(name = "vote_id"),
+        inverseJoinColumns = @JoinColumn(name = "option_id")
+    )
     @ToString.Exclude
-    private Option option;
+    @Builder.Default
+    private Set<Option> options = new LinkedHashSet<>();
+
+    private String textAnswer;
+    private Integer ratingValue;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "voter_id", nullable = false)

@@ -77,25 +77,37 @@ CREATE TABLE IF NOT EXISTS votes (
     id          BIGSERIAL    PRIMARY KEY,
     question_id UUID         NOT NULL,
     survey_id   UUID         NOT NULL,
-    option_id   UUID         NOT NULL,
     voter_id    UUID         NOT NULL,
+    text_answer VARCHAR(255), 
+    rating_value INT,
     updated_at  TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    
     CONSTRAINT fk_vote_question FOREIGN KEY (question_id) REFERENCES questions(id) ON DELETE CASCADE,
     CONSTRAINT fk_vote_survey   FOREIGN KEY (survey_id)   REFERENCES surveys(id)   ON DELETE CASCADE,
-    CONSTRAINT fk_vote_option   FOREIGN KEY (option_id)   REFERENCES options(id)   ON DELETE CASCADE,
     CONSTRAINT fk_vote_voter    FOREIGN KEY (voter_id)    REFERENCES users(id)     ON DELETE RESTRICT,
     CONSTRAINT uk_vote_voter_question UNIQUE (voter_id, question_id)
+);
+
+-- Many-to-Many middle table
+CREATE TABLE IF NOT EXISTS vote_options (
+    vote_id   BIGINT NOT NULL,
+    option_id UUID   NOT NULL,
+    PRIMARY KEY (vote_id, option_id),
+    CONSTRAINT fk_vote_options_vote FOREIGN KEY (vote_id) REFERENCES votes(id) ON DELETE CASCADE,
+    CONSTRAINT fk_vote_options_option FOREIGN KEY (option_id) REFERENCES options(id) ON DELETE CASCADE
 );
 
 -- Create indexes
 -- Indexes for Vote: FKs + the unique-constraint index + typical query patterns
 CREATE INDEX IF NOT EXISTS idx_vote_question_id ON votes(question_id);
 CREATE INDEX IF NOT EXISTS idx_vote_survey_id   ON votes(survey_id);
-CREATE INDEX IF NOT EXISTS idx_vote_option_id   ON votes(option_id);
 CREATE INDEX IF NOT EXISTS idx_vote_voter_id    ON votes(voter_id);
+CREATE INDEX IF NOT EXISTS idx_vote_options_vote_id   ON vote_options(vote_id);
+CREATE INDEX IF NOT EXISTS idx_vote_options_option_id ON vote_options(option_id);
+
 -- uk_vote_voter_question already provides (voter_id, question_id) index for the uniqueness check.
 -- If you frequently query "votes per option" for a survey, add:
-CREATE INDEX IF NOT EXISTS idx_vote_survey_option ON votes(survey_id, option_id);
+-- CREATE INDEX IF NOT EXISTS idx_vote_survey_option ON votes(survey_id, option_id);
 
 CREATE INDEX IF NOT EXISTS idx_users_email          ON users(email);
 CREATE INDEX IF NOT EXISTS idx_users_username       ON users(username);

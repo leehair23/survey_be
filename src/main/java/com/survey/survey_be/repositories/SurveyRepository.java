@@ -11,12 +11,11 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import com.survey.survey_be.entities.Survey;
+import com.survey.survey_be.entities.SurveyStatus;
 
 import jakarta.transaction.Transactional;
 
-public interface SurveyRepository extends JpaRepository<Survey, UUID>{
-    List<Survey> findByStatus(String status);
-    
+public interface SurveyRepository extends JpaRepository<Survey, UUID>{    
     // Normally, Hibernate does this:
     // SELECT * FROM surveys (1 query)
     // SELECT * FROM questions WHERE survey_id = ? (N queries)
@@ -25,7 +24,7 @@ public interface SurveyRepository extends JpaRepository<Survey, UUID>{
     // Using     @EntityGraph(attributePaths = {"questions", "questions.options"}), Hibernate runs 
     // one single massive LEFT JOIN query that grabs everything
     @EntityGraph(attributePaths = {"questions", "questions.options"})
-    List<Survey> findByStatusOrderByCreatedAtDesc(String status);
+    List<Survey> findByStatusOrderByCreatedAtDesc(SurveyStatus status);
     @EntityGraph(attributePaths = {"questions", "questions.options"})
     List<Survey> findAllByOrderByCreatedAtDesc();
 
