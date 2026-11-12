@@ -1,6 +1,6 @@
 package com.survey.survey_be.entities;
 
-import java.time.LocalDateTime;import java.util.ArrayList;
+import java.time.LocalDateTime;
 import java.util.LinkedHashSet;
 import java.util.Set;
 import java.util.UUID;

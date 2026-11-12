@@ -5,6 +5,8 @@ import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
 
+import org.hibernate.annotations.SQLDelete;
+import org.hibernate.annotations.SQLRestriction;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -30,6 +32,8 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor 
 @Entity 
 @Table(name = "Users")
+@SQLRestriction ("deleted_at IS NULL")
+@SQLDelete (sql = "UPDATE users SET deleted_at = CURRENT_TIMESTAMP WHERE id = ?")
 public class User implements UserDetails{
     @Id 
     @GeneratedValue(strategy = GenerationType.UUID)
@@ -55,7 +59,7 @@ public class User implements UserDetails{
 
     private int failedLoginAttempts = 0;
     private LocalDateTime lockTime;
-
+    private LocalDateTime deletedAt;
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {

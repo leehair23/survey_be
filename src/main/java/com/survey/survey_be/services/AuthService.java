@@ -101,7 +101,6 @@ public class AuthService {
         extractedClaims.put("username", user.getUsername());
         extractedClaims.put("role", user.getRole().getName());
         return extractedClaims;
-
     }
 
     private AuthenticationResponse generateAuthResponse(User user) {
@@ -112,6 +111,4 @@ public class AuthService {
             .refreshToken(refreshToken)
             .build();
     }
-
-
 } 
