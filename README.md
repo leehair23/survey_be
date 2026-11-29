@@ -37,8 +37,14 @@ docker-compose --env-file .env up -d --build
 docker-compose down -v
 ```
 
--  Check the credentials
+- Check the credentials
 
 ```bash
 docker inspect postgres-db --format '{{range .Config.Env}}{{println .}}{{end}}' | Select-String POSTGRES
+```
+
+- Run this before starting the Android app
+
+```bash
+adb reverse tcp:8080 tcp:8080
 ```
