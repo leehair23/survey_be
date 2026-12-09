@@ -2,6 +2,7 @@ package com.survey.survey_be.repositories;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 import org.springframework.data.jpa.repository.EntityGraph;
@@ -34,4 +35,6 @@ public interface SurveyRepository extends JpaRepository<Survey, UUID>{
     @Query(value = "DELETE FROM surveys WHERE deleted_at IS NOT NULL AND deleted_at < :cutoffDate", nativeQuery = true)
     void hardDeleteOldSoftDeletedSurveys(@Param("cutoffDate") LocalDateTime cutoffDate);
 
+    @Override
+    Optional<Survey> findById(UUID id);   
 }

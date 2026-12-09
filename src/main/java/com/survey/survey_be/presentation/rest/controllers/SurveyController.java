@@ -53,6 +53,22 @@ public class SurveyController {
         return ResponseEntity.status(HttpStatus.OK).body(body);
     }
 
+    @GetMapping("/{id}")
+    @PreAuthorize("hasAuthority('ADMIN')")
+    public ResponseEntity<BaseResponse<SurveyCreatedResponse>> getSurveyById(
+        @PathVariable UUID id,
+        HttpServletRequest httpRequest
+    ) {
+        SurveyCreatedResponse updatedSurvey = surveyService.getSurveyById(id);
+        BaseResponse<SurveyCreatedResponse> body = BaseResponse.success(
+            HttpStatus.OK.value(),
+            "A survey returned successfully",
+            updatedSurvey,
+            httpRequest.getRequestURI()
+        );
+        return ResponseEntity.status(HttpStatus.OK).body(body);
+    }
+
     @GetMapping("/list")
     @PreAuthorize("hasAuthority('ADMIN')")
     public ResponseEntity<BaseResponse<List<SurveyCreatedResponse>>> getSurveys(

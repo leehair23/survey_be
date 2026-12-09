@@ -116,6 +116,13 @@ public class SurveyService {
                 .collect(Collectors.toList());
     }
 
+    @Transactional(readOnly = true)
+    public SurveyCreatedResponse getSurveyById(UUID id) {
+        Survey survey = surveyRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFound("Survey",
+                        "Survey not found with ID: " + id));
+        return surveyMapper.toResponse(survey);
+    }
 
     // Helper method to handle the publication logic
     private void handlePublishDate(Survey survey, SurveyStatus status) {

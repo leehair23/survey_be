@@ -100,6 +100,7 @@ public class AuthService {
         extractedClaims.put("userId", user.getId().toString());
         extractedClaims.put("username", user.getUsername());
         extractedClaims.put("role", user.getRole().getName());
+        extractedClaims.put("email", user.getEmail());
         return extractedClaims;
     }
 

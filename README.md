@@ -41,6 +41,7 @@ docker-compose down -v
 
 ```bash
 docker inspect postgres-db --format '{{range .Config.Env}}{{println .}}{{end}}' | Select-String POSTGRES
+docker exec -it postgres-db psql -U admin -d survey_db -c "SELECT * FROM users;"
 ```
 
 - Run this before starting the Android app
