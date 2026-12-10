@@ -81,6 +81,7 @@ CREATE TABLE IF NOT EXISTS votes (
     text_answer VARCHAR(255), 
     rating_value INT,
     updated_at  TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    created_at  TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
     
     CONSTRAINT fk_vote_question FOREIGN KEY (question_id) REFERENCES questions(id) ON DELETE CASCADE,
     CONSTRAINT fk_vote_survey   FOREIGN KEY (survey_id)   REFERENCES surveys(id)   ON DELETE CASCADE,

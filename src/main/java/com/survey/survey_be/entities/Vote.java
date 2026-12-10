@@ -4,6 +4,7 @@ import java.time.LocalDateTime;
 import java.util.LinkedHashSet;
 import java.util.Set;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
@@ -66,9 +67,17 @@ public class Vote {
     @ToString.Exclude
     private User voter;
 
+    @Column(updatable = false)
+    private LocalDateTime createdAt;
+
     private LocalDateTime updatedAt;
 
     @PrePersist 
+    protected void onCreate() {
+        createdAt = LocalDateTime.now();
+        updatedAt = LocalDateTime.now();
+    }
+
     @PreUpdate 
     protected void onUpdate() {
         updatedAt = LocalDateTime.now();

@@ -1,6 +1,7 @@
 package com.survey.survey_be.repositories;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -15,6 +16,8 @@ import com.survey.survey_be.entities.Vote;
 @Repository 
 public interface VoteRepository extends JpaRepository<Vote, Long>{
     boolean existsByVoterAndQuestion(User voter, Question question);
+    Optional<Vote> findByVoterAndQuestion(User voter, Question question);
+
     /**
      * Version 1: 4 queries for each survey id 
      */

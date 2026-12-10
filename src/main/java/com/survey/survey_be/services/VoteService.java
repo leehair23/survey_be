@@ -4,8 +4,8 @@ import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
-import java.util.stream.Collector;
 import java.util.stream.Collectors;
 
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -40,25 +40,47 @@ public class VoteService {
 
     @Transactional 
     public VoteResponse castVote(VoteRequest req) {
-        // Get current user
         String username = SecurityContextHolder.getContext().getAuthentication().getName();
         User voter = userRepository.findByUsername(username)
             .orElseThrow(() -> new ResourceNotFound("User", "User not found"));
         
-        // Validate Question and Option exist or not 
         Question q = questionService.getVotableQuestion(req.getQuestionId());
-        
-        // Check if the vote already exists
-        if (voteRepository.existsByVoterAndQuestion(voter, q)) {
-            throw new IllegalArgumentException("You have already voted on this question.");
-        }        
- 
-        Vote vote = Vote.builder()
-            .voter(voter)
-            .question(q)
-            .survey(q.getSurvey())
-            .build();
+        Survey survey = q.getSurvey();
 
+        // Check if a vote exists
+        Optional<Vote> existingVoteOpt = voteRepository.findByVoterAndQuestion(voter, q);
+        Vote vote;
+
+        if (existingVoteOpt.isPresent()) {
+            vote = existingVoteOpt.get();
+            
+            // Has the survey been updated since the vote was cast?
+            if (survey.getUpdatedAt() != null && vote.getCreatedAt() != null 
+                && survey.getUpdatedAt().isAfter(vote.getCreatedAt())) {
+                
+                // Allowed to update the vote
+                // If it was a choice, subtract the old vote counts
+                if (vote.getOptions() != null) {
+                    for (Option oldOp : vote.getOptions()) {
+                        oldOp.setVoteCount(oldOp.getVoteCount() - 1);
+                    }
+                    optionRepository.saveAll(vote.getOptions());
+                    vote.getOptions().clear();
+                }
+            } else {
+                // Survey has not been updated, block duplicate voting
+                throw new IllegalArgumentException("You have already voted on this question.");
+            }
+        } else {
+            // No vote exists, create a new one
+            vote = Vote.builder()
+                .voter(voter)
+                .question(q)
+                .survey(survey)
+                .build();
+        }
+
+        // Apply the new answer
         QuestionType questionType = q.getType();
 
         if (QuestionType.SINGLE_CHOICE.equals(questionType) || QuestionType.MULTIPLE_CHOICE.equals(questionType)) {
@@ -87,7 +109,8 @@ public class VoteService {
             vote.setRatingValue(req.getRatingValue());
         }
 
-        Vote saved = voteRepository.save(vote);
+        // Because we might be updating an existing vote, JPA will handle the UPDATE
+        Vote saved = voteRepository.save(vote); 
         return VoteResponse.builder().voteId(saved.getId()).message("Vote casted successfully").build();
     }
 
